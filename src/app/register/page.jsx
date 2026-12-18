@@ -77,6 +77,8 @@ export default function RegisterPage() {
 
       const supabase = createClient();
 
+      if (!supabase) throw new Error("Supabase is not configured. Add the public URL and publishable key to .env.local.");
+
       const { data, error: authError } =
         await supabase.auth.signUp({
           email: form.email.trim(),
@@ -85,6 +87,7 @@ export default function RegisterPage() {
             data: {
               full_name: form.fullName.trim(),
             },
+            emailRedirectTo: `${window.location.origin}/auth/confirm`,
           },
         });
 
