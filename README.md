@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# BuildTrack AI
 
-## Getting Started
+BuildTrack AI is a Next.js App Router construction management app using Supabase for authentication and owner-scoped project data. It includes projects, expenses, labour attendance and wages, material inventory, and optional Gemini risk analysis.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Use Node.js 20.9 or newer.
+2. Install dependencies with `npm ci`.
+3. Copy `.env.example` to `.env.local` and configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and (optionally) `GEMINI_API_KEY`. Keep `.env.local` out of Git. The Gemini key is server-only.
+4. In Supabase SQL Editor, run `supabase/01-project-finance.sql` on a new database, then run `supabase/02-resource-management.sql`. The second migration adds resource tables and security policies; it does not drop tables or delete records. Do not rerun the first script on a database where its tables already exist.
+5. In Supabase Authentication settings, configure the site URL and email confirmation redirect to `/auth/confirm` for your local and deployed URLs.
+6. Start the app with `npm run dev`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database and security
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Authenticated project and resource data is scoped through Supabase RLS. The resource migration requires the project schema from `01-project-finance.sql`. Material quantity changes are recorded as purchase or consumption transactions; consumption is rejected when it would make stock negative. Material transaction rows are immutable through the client API.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+AI analysis is optional. Without `GEMINI_API_KEY`, the route returns an explicit unavailable response and does not generate a fallback result. It loads the selected project and its related records through the signed-in user's Supabase session.
 
-## Learn More
+## Checks
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run lint` and `npm run build` before deployment. Live authentication, RLS isolation, and AI provider checks require configured Supabase accounts and Gemini credentials.

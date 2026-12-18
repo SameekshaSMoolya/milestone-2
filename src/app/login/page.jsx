@@ -43,6 +43,8 @@ export default function LoginPage() {
 
       const supabase = createClient();
 
+      if (!supabase) throw new Error("Supabase is not configured. Add the public URL and publishable key to .env.local.");
+
       const { error: authError } =
         await supabase.auth.signInWithPassword({
           email: email.trim(),

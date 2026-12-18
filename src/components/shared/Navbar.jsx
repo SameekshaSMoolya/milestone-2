@@ -66,6 +66,11 @@ export default function Navbar({ onMenuClick }) {
 
     let mounted = true;
 
+    if (!supabase) {
+      const timer = window.setTimeout(() => setError("Supabase is not configured. Add the public URL and publishable key to .env.local."), 0);
+      return () => { mounted = false; window.clearTimeout(timer); };
+    }
+
     async function loadUser() {
       const { data, error } =
         await supabase.auth.getUser();
@@ -120,6 +125,8 @@ export default function Navbar({ onMenuClick }) {
 
     try {
       const supabase = createClient();
+
+      if (!supabase) throw new Error("Supabase is not configured.");
 
       const { error } = await supabase.auth.signOut({
         scope: "local",
